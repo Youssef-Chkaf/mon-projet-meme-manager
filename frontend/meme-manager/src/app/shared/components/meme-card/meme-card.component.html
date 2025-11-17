@@ -1,0 +1,50 @@
+<article class="meme-card">
+	<div class="meme-card__image" (click)="handleView()">
+		<img [src]="coverUrl" [alt]="meme.title" loading="lazy" />
+		<button type="button" class="meme-card__view-btn">Voir le détail</button>
+	</div>
+
+	<div class="meme-card__body">
+		<header class="meme-card__header">
+			<h3 class="meme-card__title">{{ meme.title }}</h3>
+			<span class="meme-card__status" [ngClass]="'meme-card__status--' + meme.status">{{ meme.status }}</span>
+		</header>
+
+		<p class="meme-card__meta" *ngIf="showAuthor">
+			Créé par <span>{{ authorName }}</span>
+		</p>
+
+		<div class="meme-card__stats">
+			<span>{{ meme.views }} vues</span>
+			<span>{{ meme.likes }} likes</span>
+		</div>
+
+		<div class="meme-card__tags" *ngIf="meme.tags?.length">
+			<app-tag-chip
+				*ngFor="let tag of meme.tags"
+				[label]="tagLabel(tag)"
+				(toggled)="handleTag(tag)"
+			></app-tag-chip>
+		</div>
+	</div>
+
+	<footer class="meme-card__actions" *ngIf="showActions">
+		<button type="button" class="meme-card__action" [class.meme-card__action--active]="liked" (click)="handleLike()">
+			<svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+				<path
+					d="M12 21s-6.5-4.35-9-8.4C1.2 10.5 1 8.5 2.2 7.2 3.4 6 5.5 6 6.7 7.2L12 12.5l5.3-5.3c1.2-1.2 3.3-1.2 4.5 0 1.2 1.2 1 3.3 0 5.4-2.5 4.05-9 8.4-9 8.4Z"
+				/>
+			</svg>
+			<span>{{ liked ? 'Je n’aime plus' : 'J’aime' }}</span>
+		</button>
+
+		<button type="button" class="meme-card__action" (click)="handleView()">
+			<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+				<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" stroke-linecap="round" stroke-linejoin="round" />
+				<circle cx="12" cy="12" r="3" />
+			</svg>
+			<span>Voir</span>
+		</button>
+	</footer>
+</article>
+<p>meme-card works!</p>

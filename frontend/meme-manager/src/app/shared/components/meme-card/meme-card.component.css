@@ -1,0 +1,75 @@
+.meme-card {
+	@apply flex h-full flex-col overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg;
+}
+
+.meme-card__image {
+	@apply relative overflow-hidden cursor-pointer;
+}
+
+.meme-card__image img {
+	@apply h-64 w-full object-cover transition duration-500 hover:scale-105;
+}
+
+.meme-card__view-btn {
+	@apply absolute inset-x-4 top-4 rounded-full bg-black/60 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-white opacity-0 transition hover:bg-black;
+}
+
+.meme-card__image:hover .meme-card__view-btn {
+	@apply opacity-100;
+}
+
+.meme-card__body {
+	@apply flex flex-1 flex-col gap-3 p-5;
+}
+
+.meme-card__header {
+	@apply flex items-center justify-between;
+}
+
+.meme-card__title {
+	@apply text-lg font-semibold text-gray-900;
+}
+
+.meme-card__status {
+	@apply rounded-full px-3 py-0.5 text-xs font-semibold uppercase;
+}
+
+.meme-card__status--published {
+	@apply bg-emerald-100 text-emerald-700;
+}
+
+.meme-card__status--draft {
+	@apply bg-amber-100 text-amber-700;
+}
+
+.meme-card__status--archived {
+	@apply bg-gray-100 text-gray-500;
+}
+
+.meme-card__meta {
+	@apply text-sm text-gray-500;
+}
+
+.meme-card__meta span {
+	@apply font-medium text-gray-800;
+}
+
+.meme-card__stats {
+	@apply flex gap-4 text-xs uppercase tracking-widest text-gray-400;
+}
+
+.meme-card__tags {
+	@apply flex flex-wrap gap-2;
+}
+
+.meme-card__actions {
+	@apply flex border-t border-gray-100;
+}
+
+.meme-card__action {
+	@apply flex flex-1 items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-gray-600 transition hover:text-primary;
+}
+
+.meme-card__action--active {
+	@apply text-primary;
+}

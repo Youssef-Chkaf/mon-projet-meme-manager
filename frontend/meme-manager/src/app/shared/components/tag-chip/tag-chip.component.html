@@ -1,0 +1,18 @@
+<button
+	type="button"
+	class="tag-chip"
+	[class.tag-chip--selected]="selected"
+	[class.tag-chip--disabled]="disabled"
+	(click)="handleToggle()"
+	[disabled]="disabled"
+>
+	<span>{{ label }}</span>
+	<span
+		*ngIf="removable"
+		class="tag-chip__remove"
+		(click)="handleRemove($event)"
+		aria-label="Supprimer le tag"
+	>
+		&times;
+	</span>
+</button>
