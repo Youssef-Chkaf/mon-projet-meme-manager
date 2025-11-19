@@ -1,0 +1,28 @@
+<div class="container mx-auto px-4 py-8">
+  <h1 class="text-3xl font-bold text-gray-900 mb-8 text-center">Galerie des Memes</h1>
+
+  @if (isLoading) {
+    <div class="text-center py-12">
+      <span class="loading loading-spinner loading-lg text-primary"></span>
+      <p class="mt-4 text-gray-600">Chargement des memes...</p>
+    </div>
+  } @else if (error) {
+    <div class="alert alert-error">
+      <span>{{ error }}</span>
+    </div>
+  } @else if (memes.length === 0) {
+    <div class="text-center py-12 bg-gray-50 rounded-lg">
+      <p class="text-xl text-gray-600">Aucun meme trouvé 😢</p>
+      <p class="mt-2">Soyez le premier à en poster un !</p>
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      @for (meme of memes; track meme.id) {
+        <app-meme-card 
+          [meme]="meme" 
+          (memeClicked)="onMemeClicked($event)">
+        </app-meme-card>
+      }
+    </div>
+  }
+</div>

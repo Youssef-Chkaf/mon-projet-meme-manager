@@ -1,0 +1,4 @@
+<section class="p-8 text-center">
+  <p *ngIf="!errorMessage">Connexion en cours…</p>
+  <p *ngIf="errorMessage" class="text-red-600 font-semibold">{{ errorMessage }}</p>
+</section>

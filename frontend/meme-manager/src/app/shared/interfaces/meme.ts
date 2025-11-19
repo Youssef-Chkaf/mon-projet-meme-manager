@@ -7,7 +7,7 @@ export interface Meme {
   image: string;
   views: number;
   likes: number;
-  user_created: string | User;
+  user_created: string | User; // Peut être un ID ou l'objet User peuplé
   date_created: string;
   date_updated?: string;
   tags?: MemeTag[];
@@ -17,7 +17,7 @@ export interface Meme {
 export interface MemeTag {
   id: string;
   memes_id: string;
-  tags_id: string | Tag;
+  tags_id: string | Tag; // Peut être un ID ou l'objet Tag peuplé
 }
 
 export interface MemeLike {

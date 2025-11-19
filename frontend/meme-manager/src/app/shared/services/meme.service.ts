@@ -1,147 +1,39 @@
-import { Injectable } from '@angular/core';
-import { Observable, map, of, switchMap, throwError } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable, firstValueFrom } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { Meme } from '../interfaces/meme';
 
-import { CreateMemeData, Meme } from '../interfaces/meme';
-import { AuthService } from './auth.service';
-import { DirectusListResponse, DirectusQueryOptions, DirectusService } from './directus.service';
-
-export interface GalleryFilters {
-  search?: string;
-  tagId?: string;
-  authorId?: string;
-  status?: 'published' | 'draft' | 'archived';
-}
-
-@Injectable({ providedIn: 'root' })
+@Injectable({
+  providedIn: 'root'
+})
 export class MemeService {
-  private readonly collection = 'memes';
+  private http = inject(HttpClient);
 
-  constructor(private directus: DirectusService, private auth: AuthService) {}
+  // Récupérer les memes avec pagination et filtres
+  async getMemes(page: number = 1, limit: number = 12): Promise<{data: Meme[], meta: any}> {
+    const params = new HttpParams()
+      .set('limit', limit)
+      .set('offset', (page - 1) * limit)
+      .set('sort', '-date_created')
+      // On demande à Directus de "peupler" (join) les relations
+      .set('fields', ['*', 'user_created.first_name', 'user_created.last_name', 'tags.tags_id.name'].join(','));
 
-  getGallery(page = 1, limit = 12, filters: GalleryFilters = {}): Observable<DirectusListResponse<Meme[]>> {
-    const query = this.buildGalleryQuery(page, limit, filters);
-    return this.directus.getItemsWithMeta<Meme>(this.collection, query);
-  }
-
-  getById(id: string): Observable<Meme> {
-    return this.directus.getItem<Meme>(this.collection, id, {
-      fields: this.defaultFields(),
-      deep: { tags: { _filter: {} } }
-    });
-  }
-
-  getCurrentUserMemes(): Observable<Meme[]> {
-    const user = this.auth.getCurrentUser();
-    if (!user) {
-      return throwError(() => new Error('Utilisateur non authentifié'));
-    }
-
-    return this.directus.getItems<Meme>(this.collection, {
-      fields: this.defaultFields(),
-      filter: {
-        user_created: { _eq: user.id }
-      },
-      sort: ['-date_created']
-    }, true);
-  }
-
-  createMeme(payload: CreateMemeData): Observable<Meme> {
-    return this.directus.uploadAsset(payload.image, {
-      title: payload.title
-    }).pipe(
-      switchMap((file) => {
-        const body: Record<string, unknown> = {
-          title: payload.title,
-          image: file.id,
-          status: payload.status ?? 'published'
-        };
-
-        if (payload.tags?.length) {
-          body.tags = payload.tags.map((tagId) => ({ tags_id: tagId }));
-        }
-
-        return this.directus.createItem<Meme>(this.collection, body, true);
-      })
+    const response: any = await firstValueFrom(
+      this.http.get(`${environment.directusApiUrl}/memes`, { params })
     );
+
+    return response;
   }
 
-  updateMeme(id: string, payload: Partial<CreateMemeData>): Observable<Meme> {
-    const upload$ = payload.image ? this.directus.uploadAsset(payload.image, { title: payload.title }) : of(null);
+  // Récupérer un meme spécifique
+  async getMeme(id: string): Promise<Meme> {
+    const params = new HttpParams()
+      .set('fields', ['*', 'user_created.first_name', 'user_created.last_name', 'user_created.avatar', 'tags.tags_id.*'].join(','));
 
-    return upload$.pipe(
-      switchMap((file) => {
-        const body: Record<string, unknown> = {};
-
-        if (payload.title !== undefined) {
-          body.title = payload.title;
-        }
-
-        if (payload.status) {
-          body.status = payload.status;
-        }
-
-        if (payload.tags !== undefined) {
-          body.tags = payload.tags.map((tagId) => ({ tags_id: tagId }));
-        }
-
-        if (file) {
-          body.image = file.id;
-        }
-
-        if (!Object.keys(body).length) {
-          return this.getById(id);
-        }
-
-        return this.directus.updateItem<Meme>(this.collection, id, body, true);
-      })
+    const response: any = await firstValueFrom(
+      this.http.get(`${environment.directusApiUrl}/memes/${id}`, { params })
     );
-  }
-
-  deleteMeme(id: string): Observable<void> {
-    return this.directus.deleteItem(this.collection, id, true);
-  }
-
-  incrementViews(id: string): Observable<void> {
-    return this.directus
-      .updateItem<Meme>(this.collection, id, { views: { _inc: 1 } })
-      .pipe(map(() => void 0));
-  }
-
-  private buildGalleryQuery(page: number, limit: number, filters: GalleryFilters): DirectusQueryOptions {
-    const filter: Record<string, unknown> = {
-      status: { _eq: filters.status ?? 'published' }
-    };
-
-    if (filters.authorId) {
-      filter.user_created = { _eq: filters.authorId };
-    }
-
-    if (filters.tagId) {
-      filter.tags = {
-        tags_id: {
-          id: { _eq: filters.tagId }
-        }
-      };
-    }
-
-    if (filters.search) {
-      filter['_or'] = [
-        { title: { _contains: filters.search } },
-        { tags: { tags_id: { name: { _contains: filters.search } } } }
-      ];
-    }
-
-    return {
-      fields: this.defaultFields(),
-      filter,
-      limit,
-      page,
-      sort: ['-date_created'],
-      meta: ['filter_count', 'total_count']
-    };
-  }
-
-  private defaultFields(): string[] {
-    return ['*', 'tags.tags_id.*', 'user_created.*'];
+    return response.data;
   }
 }
