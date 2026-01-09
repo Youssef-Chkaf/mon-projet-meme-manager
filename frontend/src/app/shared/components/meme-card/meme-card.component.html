@@ -1,0 +1,46 @@
+<div class="card-modern cursor-pointer group h-full flex flex-col" (click)="onMemeClick()">
+  
+  <!-- Image -->
+  <div class="relative aspect-square overflow-hidden bg-night-800">
+    <img 
+      [src]="getImageUrl(meme.image)" 
+      [alt]="meme.title"
+      class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+      loading="lazy"
+    />
+    
+    <!-- Overlay Gradient -->
+    <div class="absolute inset-0 bg-gradient-to-t from-night-900 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity duration-300"></div>
+  </div>
+
+  <!-- Contenu -->
+  <div class="p-5 flex flex-col flex-grow relative">
+    <h3 class="font-bold text-lg text-white mb-2 line-clamp-1 group-hover:text-blue-400 transition-colors">{{ meme.title }}</h3>
+    
+    <div class="flex items-center justify-between text-sm text-night-400 mt-auto">
+      <span class="flex items-center gap-2 hover:text-white transition-colors" (click)="onUserClick($event)">
+        <div class="w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-[10px] text-white font-bold shadow-sm">
+          {{ getUserName().charAt(0).toUpperCase() }}
+        </div>
+        {{ getUserName() }}
+      </span>
+      <span class="flex items-center gap-1 text-pink-500">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z"/></svg>
+        {{ meme.likes || 0 }}
+      </span>
+    </div>
+
+    <!-- Tags -->
+    @if (meme.tags && meme.tags.length > 0) {
+      <div class="mt-4 flex flex-wrap gap-2">
+        @for (tag of meme.tags.slice(0, 3); track $index) {
+          @if (getTagName(tag)) {
+            <span class="text-xs bg-night-800 text-blue-300 border border-night-700 px-2 py-1 rounded-md">
+              #{{ getTagName(tag) }}
+            </span>
+          }
+        }
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,85 @@
+<div class="min-h-screen bg-night-950 px-4 py-8 md:py-12">
+  <div class="max-w-lg mx-auto">
+    <!-- Header -->
+    <div class="mb-8">
+      <h1 class="text-2xl font-semibold text-white">Nouveau meme</h1>
+      <p class="text-night-500 text-sm mt-1">Partagez votre créativité</p>
+    </div>
+    
+    <div class="bg-night-900/30 rounded-2xl border border-night-800/50 p-6">
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-8">
+      
+      <div>
+        <label for="title" class="label-modern">
+          Titre
+        </label>
+        <input 
+          id="title"
+          type="text" 
+          formControlName="title"
+          class="input-modern"
+          placeholder="Le titre de votre meme"
+        />
+        <p *ngIf="form.get('title')?.invalid && form.get('title')?.touched" class="mt-2 text-sm text-red-400">
+          Le titre est requis (3 caractères min).
+        </p>
+      </div>
+
+      <div>
+        <label class="label-modern mb-4">
+          Image
+        </label>
+        <app-upload-zone
+          (fileSelected)="onFileSelected($event)"
+          (error)="onFileError($event)"
+        ></app-upload-zone>
+        <p *ngIf="form.get('image')?.invalid && form.get('image')?.touched" class="mt-2 text-sm text-red-400">
+          Une image est requise.
+        </p>
+      </div>
+
+      <!-- Tags -->
+      <div>
+        <label class="label-modern">
+          Tags
+        </label>
+        <p class="text-sm text-night-400 mb-4">
+          Sélectionnez les tags qui correspondent à votre meme
+        </p>
+
+        <div *ngIf="availableTags.length > 0; else loadingTags" class="flex flex-wrap gap-3">
+          <button
+            *ngFor="let tag of availableTags"
+            type="button"
+            (click)="onTagToggle(tag)"
+            [class]="'px-4 py-2 rounded-xl text-sm font-medium transition-all duration-300 border ' +
+              (isTagSelected(tag) 
+                ? 'bg-blue-600 text-white border-blue-500 shadow-lg shadow-blue-500/30 scale-105' 
+                : 'bg-night-800 text-night-300 border-night-700 hover:border-night-600 hover:text-white')"
+          >
+            #{{ tag.name }}
+          </button>
+        </div>
+        <ng-template #loadingTags>
+          <div class="flex gap-2 animate-pulse">
+            <div class="h-8 w-20 bg-night-800 rounded-xl"></div>
+            <div class="h-8 w-24 bg-night-800 rounded-xl"></div>
+            <div class="h-8 w-16 bg-night-800 rounded-xl"></div>
+          </div>
+        </ng-template>
+      </div>
+
+      <div class="pt-4">
+        <button 
+          type="submit" 
+          [disabled]="form.invalid || isLoading"
+          class="w-full btn-luxury disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {{ isLoading ? 'Publication en cours...' : 'Publier le Meme' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+

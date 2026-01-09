@@ -1,0 +1,80 @@
+<div class="w-full">
+  <ng-container *ngIf="!selectedFile; else preview">
+    <!-- Zone de upload -->
+    <div
+      class="border-2 border-dashed rounded-2xl p-8 text-center transition-all duration-300"
+      [class]="isDragOver ? 'border-blue-500 bg-blue-500/10' : 'border-night-700 hover:border-night-500 bg-night-900/30'"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+    >
+      <div class="mx-auto w-16 h-16 bg-night-800 rounded-full flex items-center justify-center mb-4 shadow-inner">
+        <svg class="w-8 h-8 text-night-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+        </svg>
+      </div>
+
+      <h3 class="text-lg font-medium text-white mb-2">
+        Sélectionnez une image
+      </h3>
+
+      <p class="text-night-400 mb-6">
+        Glissez-déposez votre image ici ou cliquez pour parcourir
+      </p>
+
+      <input
+        type="file"
+        [accept]="acceptedTypes"
+        (change)="onFileSelected($event)"
+        class="hidden"
+        #fileInput
+      />
+
+      <button
+        type="button"
+        (click)="fileInput.click()"
+        class="btn-secondary py-2 px-6 text-sm"
+      >
+        Parcourir
+      </button>
+
+      <p class="text-xs text-night-500 mt-4">
+        PNG, JPG, GIF jusqu'à {{ maxSize / 1024 / 1024 }}MB
+      </p>
+    </div>
+  </ng-container>
+  
+  <ng-template #preview>
+    <!-- Preview de l'image -->
+    <div class="relative group">
+      <div class="rounded-2xl overflow-hidden bg-night-800 border border-night-700 shadow-lg">
+        <img
+          [src]="previewUrl"
+          [alt]="selectedFile?.name"
+          class="w-full h-64 object-contain bg-black/20"
+        />
+      </div>
+
+      <!-- Informations du fichier -->
+      <div class="mt-4 flex items-center justify-between bg-night-900/50 p-4 rounded-xl border border-night-800">
+        <div>
+          <p class="font-medium text-white">{{ selectedFile?.name }}</p>
+          <p class="text-sm text-night-400">
+            {{ (selectedFile!.size / 1024 / 1024).toFixed(2) }} MB
+          </p>
+        </div>
+
+        <button
+          type="button"
+          (click)="removeFile()"
+          class="p-2 text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
+          title="Supprimer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</div>
