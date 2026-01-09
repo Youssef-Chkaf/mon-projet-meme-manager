@@ -1,0 +1,102 @@
+<div class="activity-page min-h-screen bg-night-950">
+  <!-- Header fixe -->
+  <header class="sticky top-0 z-40 bg-night-950/95 backdrop-blur-lg border-b border-night-800">
+    <div class="px-4 py-3">
+      <h1 class="text-xl font-bold text-white">Activité</h1>
+    </div>
+  </header>
+
+  <!-- Contenu -->
+  <main class="pb-20">
+    <!-- Loading -->
+    @if (isLoading) {
+      <div class="flex flex-col items-center justify-center py-20">
+        <div class="relative">
+          <div class="w-12 h-12 border-4 border-night-700 rounded-full animate-pulse"></div>
+          <div class="absolute inset-0 w-12 h-12 border-4 border-transparent border-t-purple-500 rounded-full animate-spin"></div>
+        </div>
+        <p class="mt-4 text-night-400 text-sm">Chargement...</p>
+      </div>
+    }
+
+    <!-- Pas d'activité -->
+    @else if (activities.length === 0) {
+      <div class="flex flex-col items-center justify-center py-20 px-6 text-center">
+        <div class="w-20 h-20 mb-6 rounded-full bg-night-800 flex items-center justify-center">
+          <svg class="w-10 h-10 text-night-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" 
+              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+          </svg>
+        </div>
+        <h3 class="text-lg font-semibold text-white mb-2">Aucune activité</h3>
+        <p class="text-night-400 text-sm max-w-xs">
+          Lorsque quelqu'un likera ou commentera vos mèmes, vous le verrez ici.
+        </p>
+      </div>
+    }
+
+    <!-- Liste des activités -->
+    @else {
+      <div class="divide-y divide-night-800/50">
+        @for (activity of activities; track activity.id) {
+          <div class="flex items-center gap-3 px-4 py-3 hover:bg-night-900/50 transition-colors">
+            <!-- Avatar utilisateur -->
+            <button (click)="onUserClick(activity.user.id)" class="flex-shrink-0">
+              @if (activity.user.avatar) {
+                <img [src]="getAvatarUrl(activity.user.avatar)" 
+                     [alt]="activity.user.name"
+                     class="w-11 h-11 rounded-full object-cover ring-2 ring-night-700">
+              } @else {
+                <div class="w-11 h-11 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center ring-2 ring-night-700">
+                  <span class="text-white font-semibold text-sm">
+                    {{ activity.user.name.charAt(0).toUpperCase() }}
+                  </span>
+                </div>
+              }
+            </button>
+
+            <!-- Contenu de l'activité -->
+            <div class="flex-1 min-w-0">
+              <p class="text-sm text-white">
+                <button (click)="onUserClick(activity.user.id)" 
+                        class="font-semibold hover:text-purple-400 transition-colors">
+                  {{ activity.user.name }}
+                </button>
+                @switch (activity.type) {
+                  @case ('like') {
+                    <span class="text-night-300"> a aimé votre mème</span>
+                  }
+                  @case ('comment') {
+                    <span class="text-night-300"> a commenté : </span>
+                    <span class="text-night-200">{{ activity.content }}</span>
+                  }
+                  @case ('follow') {
+                    <span class="text-night-300"> a commencé à vous suivre</span>
+                  }
+                }
+              </p>
+              <span class="text-xs text-night-500 mt-0.5 block">{{ getRelativeTime(activity.date_created) }}</span>
+            </div>
+
+            <!-- Thumbnail du mème -->
+            @if (activity.meme) {
+              <button (click)="onMemeClick(activity.meme.id)" 
+                      class="flex-shrink-0 ml-2">
+                <img [src]="getImageUrl(activity.meme.image)" 
+                     [alt]="activity.meme.title"
+                     class="w-11 h-11 rounded-lg object-cover ring-1 ring-night-700">
+              </button>
+            }
+
+            <!-- Icône d'action (follow) -->
+            @if (activity.type === 'follow') {
+              <button class="flex-shrink-0 ml-2 px-4 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold rounded-lg transition-colors">
+                Suivre
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
+  </main>
+</div>

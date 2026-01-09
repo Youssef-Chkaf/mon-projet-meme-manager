@@ -1,0 +1,94 @@
+<div class="container mx-auto px-4 py-12">
+  <!-- En-tête Profil -->
+  <div *ngIf="currentUser" class="bg-night-900/50 backdrop-blur-xl rounded-3xl shadow-2xl shadow-blue-900/20 border border-night-800 p-8 mb-12">
+    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="flex items-center gap-6">
+        <div class="w-24 h-24 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-full flex items-center justify-center text-white text-4xl font-bold shadow-lg shadow-blue-500/30">
+          {{ (currentUser.first_name?.[0] || currentUser.email[0]).toUpperCase() }}
+        </div>
+        
+        <div *ngIf="!isEditing">
+          <h1 class="text-3xl font-bold text-white mb-1">
+            {{ currentUser.first_name }} {{ currentUser.last_name }}
+          </h1>
+          <p class="text-night-400 text-lg">{{ currentUser.email }}</p>
+          <div class="flex items-center gap-2 mt-2">
+            <span class="px-3 py-1 rounded-full bg-night-800 text-night-300 text-xs border border-night-700">
+              Membre depuis le {{ currentUser.date_created | date:'longDate' }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Formulaire d'édition -->
+        <form *ngIf="isEditing" [formGroup]="profileForm" class="flex flex-col gap-4 w-full md:w-96">
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="label-modern">Prénom</label>
+              <input type="text" formControlName="first_name" class="input-modern py-2" />
+            </div>
+            <div>
+              <label class="label-modern">Nom</label>
+              <input type="text" formControlName="last_name" class="input-modern py-2" />
+            </div>
+          </div>
+          <div>
+            <label class="label-modern">Email</label>
+            <input type="email" formControlName="email" class="input-modern py-2 opacity-50 cursor-not-allowed" />
+          </div>
+        </form>
+      </div>
+
+      <div class="flex gap-3 self-end md:self-center">
+        <ng-container *ngIf="!isEditing">
+          <button (click)="toggleEdit()" class="btn-secondary py-2 px-4 text-sm flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+            </svg>
+            Modifier
+          </button>
+        </ng-container>
+
+        <ng-container *ngIf="isEditing">
+          <button (click)="toggleEdit()" class="btn-secondary py-2 px-4 text-sm" [disabled]="isSaving">
+            Annuler
+          </button>
+          <button (click)="saveProfile()" class="btn-luxury py-2 px-4 text-sm" [disabled]="profileForm.invalid || isSaving">
+            {{ isSaving ? 'Enregistrement...' : 'Enregistrer' }}
+          </button>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section Mes Memes -->
+  <div class="flex items-center justify-between mb-8">
+    <h2 class="text-2xl font-bold text-white">Mes Memes</h2>
+    <span class="px-3 py-1 rounded-full bg-blue-500/10 text-blue-400 text-sm font-medium border border-blue-500/20">
+      {{ userMemes.length }} publications
+    </span>
+  </div>
+
+  <div *ngIf="isLoading" class="flex justify-center py-20">
+    <div class="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+  </div>
+
+  <div *ngIf="!isLoading && userMemes.length === 0" class="text-center py-20 bg-night-900/30 rounded-3xl border border-night-800 border-dashed">
+    <div class="text-5xl mb-4">🎨</div>
+    <p class="text-xl text-white font-medium mb-2">Vous n'avez pas encore publié de memes.</p>
+    <p class="text-night-400 mb-6">C'est le moment de briller !</p>
+    <a routerLink="/upload" class="btn-luxury inline-flex items-center gap-2">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
+      Créer mon premier meme
+    </a>
+  </div>
+
+  <div *ngIf="!isLoading && userMemes.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    <app-meme-card
+      *ngFor="let meme of userMemes"
+      [meme]="meme"
+      (memeClicked)="onMemeClicked($event)"
+    ></app-meme-card>
+  </div>
+</div>
