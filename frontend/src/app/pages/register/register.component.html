@@ -1,0 +1,46 @@
+<div class="min-h-[calc(100vh-80px)] flex items-center justify-center py-12 px-4">
+  <div class="max-w-md w-full space-y-8 p-8 rounded-3xl bg-night-900/50 backdrop-blur-xl border border-night-800 shadow-2xl shadow-blue-900/20">
+    <div class="text-center">
+      <h2 class="text-3xl font-bold text-white tracking-tight">Créer un compte</h2>
+      <p class="mt-2 text-sm text-night-400">Rejoignez la communauté Meme Manager</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-6">
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="label-modern">Prénom</label>
+          <input type="text" formControlName="first_name" class="input-modern" placeholder="John" />
+        </div>
+        <div>
+          <label class="label-modern">Nom</label>
+          <input type="text" formControlName="last_name" class="input-modern" placeholder="Doe" />
+        </div>
+      </div>
+
+      <div>
+        <label class="label-modern">Email</label>
+        <input type="email" formControlName="email" class="input-modern" placeholder="john@example.com" />
+      </div>
+
+      <div>
+        <label class="label-modern">Mot de passe</label>
+        <input type="password" formControlName="password" class="input-modern" placeholder="••••••••" />
+      </div>
+
+      @if (errorMessage) {
+        <div class="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-xl text-sm">
+          {{ errorMessage }}
+        </div>
+      }
+
+      <button type="submit" class="w-full btn-luxury disabled:opacity-50 disabled:cursor-not-allowed" [disabled]="form.invalid || isLoading">
+        {{ isLoading ? 'Création...' : 'Créer mon compte' }}
+      </button>
+    </form>
+
+    <p class="mt-4 text-center text-sm text-night-400">
+      Déjà un compte ? 
+      <a routerLink="/login" class="font-medium text-blue-400 hover:text-blue-300 transition-colors">Se connecter</a>
+    </p>
+  </div>
+</div>
