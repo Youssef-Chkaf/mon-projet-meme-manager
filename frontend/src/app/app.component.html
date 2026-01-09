@@ -1,0 +1,10 @@
+<!-- Navbar en haut (cachée sur mobile ou simplifiée) -->
+<app-navbar class="hidden md:block"></app-navbar>
+
+<!-- Contenu principal avec padding bottom pour la nav mobile -->
+<main class="pb-16 md:pb-0">
+  <router-outlet></router-outlet>
+</main>
+
+<!-- Bottom navigation mobile -->
+<app-bottom-nav class="md:hidden"></app-bottom-nav>
