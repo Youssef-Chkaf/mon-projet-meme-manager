@@ -11,9 +11,13 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "@directus/exceptions": "^10.0.3",
     "@directus/extensions-sdk": "^17.0.0",
+    "better-sqlite3": "^12.5.0",
     "directus": "^11.11.0",
+    "js-yaml": "^4.1.1",
     "meilisearch": "^0.52.0",
-    "sqlite3": "^5.1.7"
+    "sqlite3": "^5.1.7",
+    "uuid": "^13.0.0"
   }
 }
